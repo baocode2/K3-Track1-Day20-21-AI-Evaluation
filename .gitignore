@@ -2,10 +2,13 @@
 __pycache__/
 *.pyc
 # artifacts chạy sinh ra — sinh viên tự tạo khi chạy (ở root repo)
-dataset.jsonl
-results.jsonl
-verdicts.jsonl
-labels.csv
-labels-*.csv
-report.html
+# neo bằng "/" để KHÔNG khớp nhầm deliverables/evidence/labels.csv (file bắt buộc nộp)
+/dataset.jsonl
+/dataset-holdout.jsonl
+/dataset-test.jsonl
+/results.jsonl
+/verdicts.jsonl
+/labels.csv
+/labels-*.csv
+/report.html
 .venv
