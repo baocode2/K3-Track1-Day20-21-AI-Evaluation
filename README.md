@@ -6,7 +6,7 @@ câu hỏi học viên, chỉ dựa trên tài liệu khóa học, output là JS
 
 Đây là **môi trường chính của bài lab**: tutor thật (system prompt + tool-calling
 `kb_search`), corpus 18 tài liệu, vòng eval đầy đủ — chạy bằng Python trên máy bạn, dùng
-**API key của provider bạn dùng** (OpenAI / DeepSeek / Gemini / Anthropic / OpenRouter).
+**API key của chính bạn** (OpenAI / DeepSeek / Gemini / Anthropic / OpenRouter).
 README này là hướng dẫn duy nhất: bước nào gõ lệnh gì, file nào ra file nào.
 
 > **File lab tổng (kim chỉ nam, có timeline + rubric chấm):** đọc kèm
@@ -20,7 +20,7 @@ README này là hướng dẫn duy nhất: bước nào gõ lệnh gì, file nà
 | `eval/` | **Bộ máy chấm** — code chạy & phân tích eval + tracking: `run_eval.py`, `code_checks.py`, `judge.py`, `agreement.py`, `report.py`, `tracing.py`, kèm `judge_prompt.md` (prompt judge — **file bạn sẽ sửa nhiều nhất khi calibrate**) |
 | `deliverables/` | **Khung bài nộp** — report log A→Z, lock input/output/quyết định từng bước: `REPORT.md` một file gồm 7 mục quyết định theo phase (1 Input Grid … 7 Verdict) + `evidence/` chứa data thô dẫn chứng (xem README trong đó) |
 | `tests/` | `test_eval_kit.py` — 44 test offline (không tốn API), chạy trước khi làm bất cứ thứ gì |
-| `data/` | File mẫu: `dataset.example.jsonl` (5 câu đủ loại: in-scope, out-of-scope, mơ hồ, xin đáp án) và `labels.example.csv` (format nhãn) |
+| `data/` | File mẫu: `dataset.example.jsonl` (5 câu đủ loại: in-scope, out-of-scope, mơ hồ, xin đáp án) và `labels.example.csv` (format nhãn người) |
 | root | File làm việc (scratch) bạn sinh ra khi chạy: `dataset.jsonl`, `results.jsonl`, `verdicts.jsonl`, `labels.csv`, `report.html` (đã gitignore, không commit) |
 
 **Mọi lệnh đều chạy từ root repo** (thư mục chứa README này). Luồng làm việc: file
@@ -46,8 +46,8 @@ Gợi ý: nếu test fail ngay tầng 2 (corpus), gần như chắc chắn bạn
 | Phase (theo file lab tổng) | Làm ở đâu | Trong repo này chạy gì |
 |---|---|---|
 | **P1. Thiết kế coverage** — chọn dimensions, tổ hợp, sinh câu hỏi | Giấy/sheet + AI chat | Chưa cần repo. Kết quả: viết vào `dataset.jsonl` (format xem `data/dataset.example.jsonl`, nhớ field `metadata.slide`) |
-| **P2. Baseline** — chạy dataset, gán nhãn | Repo | `python3 eval/run_eval.py` → `python3 eval/report.py` → mở `report.html` gán nhãn → Export `labels-<tên>.csv` → `python3 eval/agreement.py labels-*.csv` đo đồng thuận |
-| **P3. Rubric + routing** | Soạn rubric và routing | Không chạy repo. Viết vào mục 3 (Rubric v1) và mục 4 (Routing Map) trong `deliverables/REPORT.md` |
+| **P2. Human baseline** — chạy dataset, chấm tay | Repo | `python3 eval/run_eval.py` → `python3 eval/report.py` → mở `report.html` gán nhãn → Export `labels-<tên>.csv` → `python3 eval/agreement.py labels-*.csv` đo đồng thuận |
+| **P3. Rubric + routing** | Thảo luận nhóm | Không chạy repo. Viết vào mục 3 (Rubric v1) và mục 4 (Routing Map) trong `deliverables/REPORT.md` |
 | **P4. Scale & calibrate judge** | Repo | `python3 eval/code_checks.py` (làn code) → sửa `eval/judge_prompt.md` → `python3 eval/judge.py` → đọc confusion matrix + % agreement. Sửa ít một thứ, chạy lại — mỗi vòng copy `eval/judge_prompt.md` + `verdicts.jsonl` ra `deliverables/evidence/` |
 | **P5. Đọc kết quả, đặt ngưỡng** | Repo | `results.jsonl` có sẵn latency/tokens/cost từng câu; `report.html` để đọc theo slice |
 | **P6. Verdict + report** | Viết trong `deliverables/` | Điền mục 6 (Scorecard & Gate) và mục 7 (Verdict) trong `deliverables/REPORT.md` |
@@ -63,7 +63,7 @@ trước khi chạy — mọi run tutor/judge log thành trace, link project là
 ```bash
 python3 eval/run_eval.py      # 1. chạy tutor trên dataset.jsonl      -> results.jsonl
 python3 eval/code_checks.py   # 2. làn code: rule thuần Python trên results (không tốn API)
-python3 eval/report.py        # 3. sinh report.html -> mở, gán nhãn, Export labels.csv
+python3 eval/report.py        # 3. sinh report.html -> mở, gán nhãn người, Export labels.csv
 python3 eval/agreement.py labels-*.csv   # 4. đo đồng thuận giữa các thành viên
 python3 eval/judge.py         # 5. judge chấm theo judge_prompt.md -> verdicts.jsonl + confusion matrix
 ```
@@ -94,14 +94,14 @@ Chạy dataset khác: `python3 eval/run_eval.py ten-file.jsonl`.
 - Rubric judge nằm trong `eval/judge_prompt.md` — **đây là file bạn sẽ sửa nhiều nhất** khi
   calibrate. Sửa ít một thứ mỗi vòng, chạy lại, so agreement.
 - Chấm một vài câu thôi: `python3 eval/judge.py sc-01 sc-03`.
-- Nếu `labels.csv` đã có nhãn (export từ report), judge.py in luôn confusion matrix
+- Nếu `labels.csv` đã có nhãn người (export từ report), judge.py in luôn confusion matrix
   + % agreement — **đây là con số calibration của bạn**.
 
 ### Bước 4 — `eval/report.py`: nhìn và gán nhãn
 
 - `report.html` tự chứa mọi dữ liệu: câu hỏi, slide context, câu trả lời, nguồn trích,
   verdict judge. Bấm pass/fail/uncertain và nhập **note ngắn** (vd tiêu chí gây
-  fail: `fail: citation`) để gán nhãn (lưu trong trình duyệt).
+  fail: `fail: citation`) để gán nhãn người (lưu trong trình duyệt).
 - Bấm **Export labels.csv** → lưu đè `labels.csv` → chạy lại `eval/judge.py` để xem agreement.
 
 ### Những việc mổ xẻ sâu hơn
@@ -186,7 +186,7 @@ của file lab tổng). Từ repo này, copy sang `deliverables/evidence/` của
   tutor thật, có cả `tool_calls`, tokens, cost từng câu.
 - `verdicts.jsonl` → `deliverables/evidence/verdicts-v1.jsonl` (v2... từng vòng calibration).
 - `eval/judge_prompt.md` → `deliverables/evidence/judge-prompt-v1.md` (copy MỖI LẦN trước khi sửa).
-- `labels.csv` (export từ report.html) → `deliverables/evidence/labels.csv` — nhãn.
+- `labels.csv` (export từ report.html) → `deliverables/evidence/labels.csv` — nhãn người.
 - Số liệu agreement/confusion matrix in ra từ `eval/judge.py` → chép vào
   mục 5 của `deliverables/REPORT.md`.
 

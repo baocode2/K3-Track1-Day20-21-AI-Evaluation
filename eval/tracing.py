@@ -19,6 +19,7 @@ Cả 3 backend có cùng interface (duck typing): .backend, .log_run(), .flush()
 """
 
 import os
+from datetime import datetime, timedelta, timezone
 
 DEFAULT_PROJECT = "ai-evaluation"
 _warned = set()
@@ -78,10 +79,18 @@ class _LangSmith:
             extra["metadata"] = metadata
         if metrics:
             extra["metrics"] = metrics
+        # LangSmith chỉ coi một run là ĐÃ XONG khi nó có end_time. Thiếu end_time thì
+        # run nằm mãi ở trạng thái "Pending" trên UI, cột Latency trống và không lọc
+        # theo status/latency được — dù dữ liệu (inputs/outputs/metrics) đã lên đủ.
+        # log_run() luôn được gọi SAU khi lượt chạy kết thúc, nên end_time là "bây giờ"
+        # và start_time lùi lại đúng latency đã đo trong metrics.
+        end = datetime.now(timezone.utc)
+        start = end - timedelta(seconds=float((metrics or {}).get("latency_s") or 0))
         try:
             self._client.create_run(
                 name=name, run_type="chain", project_name=self._project,
-                inputs=inputs or {}, outputs=outputs or {}, extra=extra or None)
+                inputs=inputs or {}, outputs=outputs or {}, extra=extra or None,
+                start_time=start, end_time=end)
         except Exception as e:
             _warn_once(self.backend, e)
 

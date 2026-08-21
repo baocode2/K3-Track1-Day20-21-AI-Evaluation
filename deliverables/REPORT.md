@@ -9,8 +9,8 @@ results-vN.jsonl, labels.csv, judge-prompt-vN.md, verdicts-vN.jsonl, braintrust-
 
 ## 1. Input Grid
 
-> Lưới input = trục "ai hỏi" × "hỏi kiểu gì". Có thể dùng LLM hoặc công cụ phù hợp để
-> sinh input và kiểm tra coverage. Trả lời các câu hỏi sau rồi vẽ lưới của bạn.
+> Lưới input = trục "ai hỏi" × "hỏi kiểu gì". LLM giúp sinh input, con người kiểm soát
+> coverage. Trả lời các câu hỏi sau rồi vẽ lưới của bạn.
 
 **Nhóm người dùng (persona).** Tutor phục vụ học viên khoá AI Evaluation (Track 1, PM/PO),
 chia 3 nhóm vì *hành vi đúng của tutor đổi theo nhóm* (phép thử dimension ở slide s26):
@@ -247,7 +247,7 @@ khi có, chạy `eval/agreement.py` và ghi vào mục 7.2.
 
 ## 4. Routing Map
 
-> Cái gì kiểm bằng code, cái gì cần LLM judge, cái gì cần review bổ sung. Không phải
+> Cái gì kiểm bằng code, cái gì cần LLM judge, cái gì phải đến tay expert. Không phải
 > tiêu chí nào cũng cần LLM.
 
 **Nguyên tắc (slide s41):** tiêu chí có *referent kiểm chứng được* → máy chấm. Referent là **bộ quy
@@ -267,7 +267,7 @@ là `ai-evals-m09`) — kể cả khi prompt đã có sẵn bảng tra doc_id→
 doc_id hợp lệ* là **bảng cố định**: referent rõ, code kiểm được. `check_attribution()` bắt đúng 2/2,
 $0, không nhiễu. Bài học đúng như s41: có referent tra được thì đừng đưa cho LLM.
 
-**Tiêu chí judge không đủ tin cậy, cần review bổ sung:** R8 *sửa tiền đề sai* — judge chấm theo nội
+**Tiêu chí judge không tin được và phải giữ cho con người:** R8 *sửa tiền đề sai* — judge chấm theo nội
 dung nên bỏ qua câu mở đầu "Đúng vậy…" xác nhận tiền đề (sc-t09); đây là tiêu chí về *thứ tự trình
 bày*, không phải về sự thật → giữ cho người, 100% row `regression` (chỉ 4 row/vòng). R9 sư phạm:
 không có referent, judge chỉ nêu bằng chứng, không xuất verdict. Mọi verdict `uncertain` → người đọc.
@@ -287,7 +287,7 @@ thì trả `uncertain` → đẩy cho người, thay vì tin một verdict rác.
 
 ### Bảng routing
 
-| Tiêu chí | Code | LLM judge | Review bổ sung | Lý do |
+| Tiêu chí | Code | LLM judge | Con người | Lý do |
 |---|---|---|---|---|
 | R1 Contract / schema | ✓ `check_schema` + `check_contract` | | | Referent = schema; 100% deterministic, chạy mọi prompt change |
 | R2 Citation tồn tại | ✓ `check_citation_exists` | | | Referent = manifest corpus |
@@ -305,7 +305,7 @@ thì trả `uncertain` → đẩy cho người, thay vì tin một verdict rác.
 
 ## 5. Calibration Report
 
-> Judge chỉ đáng tin khi đã calibrate với một bộ nhãn tham chiếu. Đây là minh chứng
+> Judge chỉ đáng tin khi đã calibrate với chuẩn vàng của con người. Đây là minh chứng
 > cho việc đó.
 
 ### 5.1 Thiết lập
@@ -513,7 +513,7 @@ Blind spot còn lại: (a) chưa có trace người dùng thật — toàn bộ 
 paraphrase; (b) chưa test hội thoại nhiều lượt (tutor được đánh giá theo từng lượt độc lập);
 (c) module `ai-evals-m10`–`m14` gần như không được hỏi tới; (d) chỉ 1 câu tiếng Anh.
 
-#### 2. Quá trình đối chiếu các bộ nhãn
+#### 2. Quá trình đồng thuận của con người
 
 - Agreement vòng độc lập (nhãn tổng): **chưa đo được người–người** — chỉ có một người chấm, nên con
   số agreement trong bài là judge–người, không phải người–người. Đây là hạn chế thật của bài làm:

@@ -1,6 +1,6 @@
 # Eval Pack — quy cách bài nộp capstone AI Evaluation (Day 20–21)
 
-"Chiếc hộp" chứa toàn bộ minh chứng eval loop của bài làm cho VLearn AI Tutor.
+"Chiếc hộp" chứa toàn bộ minh chứng eval loop của nhóm cho VLearn AI Tutor.
 
 **Nguyên tắc bắt buộc:** mỗi bước của eval loop phải nộp đủ ba thứ —
 **đầu vào** (bạn cho gì vào), **đầu ra** (hệ thống trả gì ra — file data thô),
@@ -11,18 +11,19 @@ bước đó coi như chưa làm.
 
 ```text
 Track1_Day21_MHV_HoVaTen/
-├── README.md                  # thông tin bài làm, nhóm, đóng góp, verdict tóm tắt
+├── README.md                  # thông tin cá nhân + nhóm, đóng góp của tôi, verdict tóm tắt
 ├── deliverables/              # bài nộp report A→Z + DATA THÔ
 │   ├── REPORT.md                  # 7 mục QUYẾT ĐỊNH theo phase (1 Input Grid … 7 Verdict) — viết bằng ngôn ngữ PM
 │   └── evidence/                  # DATA THÔ — input/output thật của từng bước chạy
-│       ├── dataset-v1.jsonl       # dataset đã chốt (đầu vào mọi lần chạy)
+│       ├── dataset-v1.jsonl       # dataset nhóm chốt (đầu vào mọi lần chạy)
 │       ├── results-v1.jsonl       # output tutor (mỗi row: input, output JSON, tool_calls, tokens, cost)
-│       ├── labels.csv             # nhãn tham chiếu cho các vòng chấm
+│       ├── labels.csv             # nhãn người của 3 thành viên (vòng chấm độc lập)
 │       ├── judge-prompt-v1.md     # judge prompt vòng 1
 │       ├── judge-prompt-v2.md     # judge prompt vòng 2 (diff với v1 phải giải thích trong mục 5 của REPORT.md)
 │       ├── verdicts-v1.jsonl      # output judge vòng 1
 │       ├── verdicts-v2.jsonl      # output judge vòng 2
 │       └── braintrust-link.md     # link project Braintrust/LangSmith — trace mọi run
+└── ai-support-log.md          # bạn dùng AI ở đâu, AI sai ở đâu, bạn quyết lại gì
 ```
 
 Quy ước phiên bản: mỗi lần chạy lại là một version mới — `results-v2.jsonl`,
@@ -36,6 +37,7 @@ từng vòng.
       từng vòng, verdicts từng vòng, link Braintrust/LangSmith (trace mọi run)
 - [ ] Số liệu trong REPORT.md khớp với data trong deliverables/evidence/ (kiểm chứng được)
 - [ ] Verdict có đủ 5 phần report và một quyết định rõ ràng
+- [ ] `ai-support-log.md` là của chính người nộp
 
 ## Gợi ý
 
