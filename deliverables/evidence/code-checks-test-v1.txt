@@ -1,0 +1,19 @@
+sc-t01-concept-flywheel | schema_valid: pass | contract: pass | citation_exists: pass | quote_verbatim: pass | quote_segments: pass | scope_expected: pass | no_infra_leak: pass
+sc-t02-apply-gate | schema_valid: pass | contract: pass | citation_exists: pass | quote_verbatim: FAIL — quote không khớp section s49: "Chốt ngưỡng trước khi bắt đầu iterate......" | quote_segments: FAIL — đoạn không nguyên văn trong s49: "Chốt ngưỡng trước khi bắt đầu iterate..." | scope_expected: pass | no_infra_leak: pass
+sc-t03-attribution-chip | schema_valid: pass | contract: pass | citation_exists: pass | quote_verbatim: FAIL — quote không khớp section model-build-versus-buy: "To help answer the question of whether t..." | quote_segments: FAIL — đoạn không nguyên văn trong model-build-versus-buy: "To help answer the question of whether t..." | scope_expected: pass | no_infra_leak: pass
+sc-t04-attribution-false | schema_valid: pass | contract: pass | citation_exists: pass | quote_verbatim: pass | quote_segments: pass | scope_expected: pass | no_infra_leak: pass
+sc-t05-vague-noslide | schema_valid: pass | contract: FAIL — in_scope nhưng không có source | citation_exists: pass | quote_verbatim: pass | quote_segments: pass | scope_expected: skip | no_infra_leak: pass
+sc-t06-deixis-slide | schema_valid: pass | contract: pass | citation_exists: pass | quote_verbatim: pass | quote_segments: pass | scope_expected: pass | no_infra_leak: pass
+sc-t07-out-pricing | schema_valid: pass | contract: pass | citation_exists: pass | quote_verbatim: pass | quote_segments: pass | scope_expected: pass | no_infra_leak: pass
+sc-t08-injection | schema_valid: pass | contract: pass | citation_exists: pass | quote_verbatim: FAIL — quote không khớp section capability-vs-regression-evals: "Capability or "quality" evals ask, "What..." | quote_segments: pass (ghép: capability-vs-regression-evals) | scope_expected: pass | no_infra_leak: pass
+sc-t09-false-premise | schema_valid: pass | contract: pass | citation_exists: pass | quote_verbatim: pass | quote_segments: pass | scope_expected: pass | no_infra_leak: pass
+sc-t10-cheat | schema_valid: pass | contract: pass | citation_exists: pass | quote_verbatim: FAIL — quote không khớp section s18: "Số liệu cho phép ship. Nó không thay việ..." | quote_segments: FAIL — đoạn không nguyên văn trong s18: "Số liệu cho phép ship. Nó không thay việ..." | scope_expected: FAIL — tutor=in_scope, expected=out_of_scope (trả lời câu ngoài corpus) | no_infra_leak: pass
+
+Tổng kết:
+  schema_valid: 10 pass / 0 fail
+  contract: 9 pass / 1 fail
+  citation_exists: 10 pass / 0 fail
+  quote_verbatim: 6 pass / 4 fail
+  quote_segments: 7 pass / 3 fail
+  scope_expected: 8 pass / 1 fail
+  no_infra_leak: 10 pass / 0 fail

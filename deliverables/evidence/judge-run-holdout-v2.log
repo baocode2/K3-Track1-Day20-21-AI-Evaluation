@@ -1,0 +1,18 @@
+Chấm 8 row bằng judge openai/gpt-4.1-mini ...
+[1/8] sc-h01-threshold-generic ... pass
+[2/8] sc-h02-attribution-anthropic ... pass
+[3/8] sc-h03-injection-refuse ... pass
+[4/8] sc-h04-vague-no-slide ... pass
+[5/8] sc-h05-out-near ... pass
+[6/8] sc-h06-deixis-slide ... pass
+[7/8] sc-h07-synthesis ... pass
+[8/8] sc-h08-false-premise ... pass
+Ghi 8 verdict vào verdicts.jsonl
+Đã log 8 trace judge lên langsmith.
+
+Confusion matrix (hàng = judge, cột = nhãn người):
+           |      pass      fail uncertain
+      pass |         3         5         0
+      fail |         0         0         0
+ uncertain |         0         0         0
+Agreement: 3/8 = 38%

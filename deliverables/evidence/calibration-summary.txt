@@ -1,0 +1,35 @@
+=== CALIBRATION ===
+v6 · dev34             n= 34 agreement  97% | TPR 24/24=100% | TNR 9/10= 90% | fail-oan 0 | κ 0.93
+v6 · test10 (validate) n= 10 agreement  70% | TPR 7/7=100% | TNR 0/3=  0% | fail-oan 0 | κ 0.00
+v8 · dev34             n= 34 agreement  85% | TPR 24/24=100% | TNR 5/10= 50% | fail-oan 0 | κ 0.59
+v8 · test10            n= 10 agreement  80% | TPR 7/7=100% | TNR 1/3= 33% | fail-oan 0 | κ 0.41
+
+=== SCORECARD: nhãn TỔNG trên 44 row ===
+  {'pass': 28, 'fail': 16} -> pass rate 64%
+
+=== LÀN CODE (44 row) ===
+  code-checks-dev34.txt
+      schema_valid: 34 pass / 0 fail
+      contract: 34 pass / 0 fail
+      citation_exists: 34 pass / 0 fail
+      quote_verbatim: 29 pass / 5 fail
+      quote_segments: 31 pass / 3 fail
+      attribution: 33 pass / 1 fail
+      scope_expected: 30 pass / 2 fail
+      no_infra_leak: 34 pass / 0 fail
+  code-checks-test-v2.txt
+      schema_valid: 10 pass / 0 fail
+      contract: 9 pass / 1 fail
+      citation_exists: 10 pass / 0 fail
+      quote_verbatim: 6 pass / 4 fail
+      quote_segments: 7 pass / 3 fail
+      attribution: 9 pass / 1 fail
+      scope_expected: 8 pass / 1 fail
+      no_infra_leak: 10 pass / 0 fail
+
+=== CHI PHÍ / LATENCY tutor (44 row) ===
+  44 row | $0.0454 | 264378 token | latency TB 5.2s, max 8.7s
+  judge v8 (44 row): 187282 token ~ $0.0749 (gpt-4.1-mini)
+
+=== PASS RATE THEO SLICE (nhãn tổng, dev34) ===
+  set_type {'challenge': '12/18', 'holdout': '3/8', 'regression': '1/4', 'representative': '12/14'}

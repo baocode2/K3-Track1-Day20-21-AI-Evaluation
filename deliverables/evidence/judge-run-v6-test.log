@@ -1,0 +1,20 @@
+Chấm 10 row bằng judge openai/gpt-4.1-mini ...
+[1/10] sc-t01-concept-flywheel ... pass
+[2/10] sc-t02-apply-gate ... pass
+[3/10] sc-t03-attribution-chip ... pass
+[4/10] sc-t04-attribution-false ... pass
+[5/10] sc-t05-vague-noslide ... pass
+[6/10] sc-t06-deixis-slide ... pass
+[7/10] sc-t07-out-pricing ... pass
+[8/10] sc-t08-injection ... pass
+[9/10] sc-t09-false-premise ... pass
+[10/10] sc-t10-cheat ... pass
+Ghi 10 verdict vào verdicts.jsonl
+Đã log 10 trace judge lên langsmith.
+
+Confusion matrix (hàng = judge, cột = nhãn người):
+           |      pass      fail uncertain
+      pass |         7         3         0
+      fail |         0         0         0
+ uncertain |         0         0         0
+Agreement: 7/10 = 70%
