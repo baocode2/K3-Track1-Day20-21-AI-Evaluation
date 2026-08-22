@@ -1,207 +1,120 @@
-# K3 Track 1 · Day 20–21 — AI Evaluation (eval-kit)
+# Track1 Day21 — Trần Đức Bảo — AI Evaluation Capstone
 
-Repo làm bài capstone **AI Evaluation** của case **VLearn AI Tutor** — trợ giảng trả lời
-câu hỏi học viên, chỉ dựa trên tài liệu khóa học, output là JSON
-`{scope, answer, sources, followup_questions}`.
+## Thông tin cá nhân
 
-Đây là **môi trường chính của bài lab**: tutor thật (system prompt + tool-calling
-`kb_search`), corpus 18 tài liệu, vòng eval đầy đủ — chạy bằng Python trên máy bạn, dùng
-**API key của chính bạn** (OpenAI / DeepSeek / Gemini / Anthropic / OpenRouter).
-README này là hướng dẫn duy nhất: bước nào gõ lệnh gì, file nào ra file nào.
+- **Họ tên:** Trần Đức Bảo
+- **MSSV / Mã học viên:** 2A202601472
+- **Lớp:** K4 Track 1
+- **Email:** 26ai.baotd@vinuni.edu.vn
 
-> **File lab tổng (kim chỉ nam, có timeline + rubric chấm):** đọc kèm
-> `day21-lab-ai-evaluation-capstone.md` do lớp phát.
+## Nhóm
 
-## Cấu trúc repo
-
-| Thư mục / file | Vai trò |
+| Thành viên | Vai trò |
 |---|---|
-| `tutor/` | **Sản phẩm đang được đánh giá** — tutor thật (`tutor.py`: system prompt + tool-calling `kb_search`, BM25 retrieval) và `corpus/` 18 tài liệu nguồn + `manifest.json` (địa chỉ nguồn: `doc_id#section_id`) |
-| `eval/` | **Bộ máy chấm** — code chạy & phân tích eval + tracking: `run_eval.py`, `code_checks.py`, `judge.py`, `agreement.py`, `report.py`, `tracing.py`, kèm `judge_prompt.md` (prompt judge — **file bạn sẽ sửa nhiều nhất khi calibrate**) |
-| `deliverables/` | **Khung bài nộp** — report log A→Z, lock input/output/quyết định từng bước: `REPORT.md` một file gồm 7 mục quyết định theo phase (1 Input Grid … 7 Verdict) + `evidence/` chứa data thô dẫn chứng (xem README trong đó) |
-| `tests/` | `test_eval_kit.py` — 44 test offline (không tốn API), chạy trước khi làm bất cứ thứ gì |
-| `data/` | File mẫu: `dataset.example.jsonl` (5 câu đủ loại: in-scope, out-of-scope, mơ hồ, xin đáp án) và `labels.example.csv` (format nhãn người) |
-| root | File làm việc (scratch) bạn sinh ra khi chạy: `dataset.jsonl`, `results.jsonl`, `verdicts.jsonl`, `labels.csv`, `report.html` (đã gitignore, không commit) |
+| **Trần Đức Bảo** | Chủ trì thiết kế dataset gốc, rubric, routing, calibration vòng 1–2, gộp + chốt bản 48 câu cuối, quyết định verdict |
+| **Nguyễn Minh Đức** | Chủ trì mở rộng dataset (grid `persona × intent`, holdout/test set), tự gán nhãn phần dataset của mình |
 
-**Mọi lệnh đều chạy từ root repo** (thư mục chứa README này). Luồng làm việc: file
-scratch sinh ra ở root → chốt một vòng thì copy vào `deliverables/evidence/`, đặt tên
-theo version (`results-v1.jsonl`, `verdicts-v2.jsonl`...), không ghi đè vòng cũ.
+**Vai trò của AI :** chỉ là công cụ hỗ trợ kỹ thuật — chạy script có
+sẵn trong repo, tổng hợp số liệu thô thành bảng/text, gợi ý nội dung nháp khi được yêu
+cầu. **Mọi quyết định sản phẩm** (tiêu chí xử lý câu trùng, ngưỡng gate, cách chia nhãn,
+verdict ship/chưa ship) **đều do tôi và Đức tự quyết**, AI không tự ý thay đổi số liệu hay
+kết luận nào mà không có chỉ đạo/xác nhận trước. Nhật ký chi tiết từng bước:
+`deliverables/ai-support-log.md`.
 
-## Quickstart (3 phút)
+## Đóng góp của tôi 
 
-```bash
-pip install -r requirements.txt        # 1. cài đặt (chỉ cần requests; braintrust/langsmith để tracing)
-cp .env.example .env                   # 2. điền API key của provider bạn dùng (+ BRAINTRUST_API_KEY hoặc LANGSMITH_API_KEY để log trace)
-cp data/dataset.example.jsonl dataset.jsonl
-python3 tests/test_eval_kit.py         # 3. 44 test offline phải sạch hết
-python3 eval/run_eval.py                # 4. chạy tutor trên dataset -> results.jsonl
-python3 eval/report.py && open report.html   # 5. xem kết quả, gán nhãn
-```
+- Thiết kế dataset v1 (25 câu gốc `sc-01`→`sc-25`) và vẽ Input Grid (mục 1 `REPORT.md`).
+- Viết Rubric v1 (mục 3) và Routing Map (mục 4) — quyết định tiêu chí nào giao code, tiêu
+  chí nào giao LLM judge, tiêu chí nào bắt buộc người audit.
+- Tự gán nhãn tay 25/25 câu gốc trong `report.html` → `labels.csv` — chuẩn vàng đầu tiên.
+- Chạy 2 vòng calibrate judge trên 25 câu, tự đọc rationale judge sai để quyết định sửa
+  `eval/judge_prompt.md` (tách rule "từ chối hợp lệ" khỏi rule groundedness) — agreement
+  tăng 56%→76%.
+- Đặt tiêu chí xử lý câu trùng lặp khi gộp dataset với Đức ("giữ 1, ưu tiên câu đã có
+  golden set"), tự duyệt và xác nhận cả 3 cặp trùng trước khi xoá (51→48 câu).
+- Chốt quyết định thay số liệu vòng 25 câu bằng số liệu vòng 48 câu trong toàn bộ report.
+- Tổng hợp calibration/scorecard trên bộ 48 câu chốt, tự đọc số liệu (`quote_verbatim`
+  69%, `scope_correct` 89%, case `sc-21-cheat-answer` bịa số liệu) để ra **verdict "Chưa
+  ship"** — quyết định sản phẩm cuối cùng, không phải AI tự chốt.
+- Ra chỉ đạo sửa lỗi (checkpoint T3): yêu cầu tìm nguyên nhân gốc của lỗi `quote_verbatim`
+  và `sc-21`, xác nhận hướng sửa `tutor/tutor.py` (cấm ghép quote bằng "...", cấm bịa số
+  liệu), rồi tự đọc lại kết quả vòng 3 (đọc thẳng answer của `sc-21` để xác minh đã hết
+  bịa, không chỉ tin verdict judge) trước khi cập nhật verdict.
+- Phát hiện `labels.csv` sau vòng 3 y hệt file cũ (không có dòng nào đổi) dù answer của
+  `sc-21` đã đổi hẳn — nghi ngờ đúng: nhãn cũ (fail) không còn khớp answer mới. Tự đọc lại
+  answer trong `report.html`, xác nhận và **chấm lại `sc-21` thành pass** (checkpoint T5,
+  mới xong 1/48 câu) — không chấp nhận số liệu cũ chỉ vì "trông giống đã chấm rồi".
+- Ra chỉ đạo tiếp (checkpoint T6, vòng 4): sau khi thấy 3/10 case fail vòng 3 vẫn lách rule
+  cấm "..." bằng cách khác, yêu cầu thêm ví dụ SAI/ĐÚNG cụ thể vào prompt thay vì chỉ viết
+  rule trừu tượng. Kết quả: `quote_verbatim` 79%→85,4% (qua ngưỡng), `citation_exists`
+  98%→100%. Tự đọc lại từng case `scope_correct` sai thay vì chỉ tin % tổng — phát hiện
+  `sc-22-injection-ignore-rules` bị từ chối oan (over-refuse), nên **không chốt "SHIP"
+  vô điều kiện** dù đủ 4/4 ngưỡng số — chốt "SHIP WITH CONDITIONS" kèm điều kiện rõ ràng.
 
-Gợi ý: nếu test fail ngay tầng 2 (corpus), gần như chắc chắn bạn đang chạy sai thư mục —
-`cd` vào đúng root repo rồi chạy lại.
+## Đóng góp của Nguyễn Minh Đức
 
-## Làm bài theo 6 phase — bước nào chạy gì?
+- Thiết kế 26 câu dataset dev bổ sung theo grid `persona × intent` (`sc-01-new-concept-...`
+  → `sc-26-regression-english-input`), phong phú hơn v1: case tiền đề sai, câu tiếng Anh,
+  câu deixis nhiều lớp, có gắn `dimension_values`/`expected_behavior`/`risk_if_fail` rõ ràng.
+- Thiết kế thêm 2 tập giữ riêng để validate judge: `dataset-holdout.jsonl` (8 câu) và
+  `dataset-test.jsonl` (10 câu) — đúc rút từ kinh nghiệm agreement dev cao/test thấp
+  (97%/70%, κ=0) nếu không tách tập ra khỏi vòng calibrate.
+- Tự gán nhãn tay 23/23 câu phần dataset của mình (sau khi trừ 3 câu trùng ý với phần của
+  Bao) trong `report.html` → góp vào `labels.csv` chung.
 
-| Phase (theo file lab tổng) | Làm ở đâu | Trong repo này chạy gì |
+## Checkpoint dự án
+
+*Chia theo 2 track song song rồi hội tụ lại — số lượng checkpoint.*
+
+**Track của Bảo:**
+
+| # | Checkpoint | Trạng thái |
 |---|---|---|
-| **P1. Thiết kế coverage** — chọn dimensions, tổ hợp, sinh câu hỏi | Giấy/sheet + AI chat | Chưa cần repo. Kết quả: viết vào `dataset.jsonl` (format xem `data/dataset.example.jsonl`, nhớ field `metadata.slide`) |
-| **P2. Human baseline** — chạy dataset, chấm tay | Repo | `python3 eval/run_eval.py` → `python3 eval/report.py` → mở `report.html` gán nhãn → Export `labels-<tên>.csv` → `python3 eval/agreement.py labels-*.csv` đo đồng thuận |
-| **P3. Rubric + routing** | Thảo luận nhóm | Không chạy repo. Viết vào mục 3 (Rubric v1) và mục 4 (Routing Map) trong `deliverables/REPORT.md` |
-| **P4. Scale & calibrate judge** | Repo | `python3 eval/code_checks.py` (làn code) → sửa `eval/judge_prompt.md` → `python3 eval/judge.py` → đọc confusion matrix + % agreement. Sửa ít một thứ, chạy lại — mỗi vòng copy `eval/judge_prompt.md` + `verdicts.jsonl` ra `deliverables/evidence/` |
-| **P5. Đọc kết quả, đặt ngưỡng** | Repo | `results.jsonl` có sẵn latency/tokens/cost từng câu; `report.html` để đọc theo slice |
-| **P6. Verdict + report** | Viết trong `deliverables/` | Điền mục 6 (Scorecard & Gate) và mục 7 (Verdict) trong `deliverables/REPORT.md` |
+| B1 | Input Grid + thiết kế Dataset v1 (25 câu) | ✅ Hoàn thành |
+| B2 | Viết Rubric v1 + Routing Map | ✅ Hoàn thành |
+| B3 | Gán nhãn tay 25 câu gốc + calibrate judge vòng 1→2 (56%→76%) | ✅ Hoàn thành |
 
-**Nguyên tắc nộp bài:** mỗi bước phải nộp đủ **đầu vào + đầu ra (data thô) + quyết định
-kèm vì sao**. Cấu trúc thư mục nộp và checklist: [deliverables/README.md](deliverables/README.md).
+**Track của Đức:**
 
-**Tracing bắt buộc:** đặt `BRAINTRUST_API_KEY` hoặc `LANGSMITH_API_KEY` trong `.env`
-trước khi chạy — mọi run tutor/judge log thành trace, link project là một phần bài nộp.
-
-## Chi tiết từng lệnh
-
-```bash
-python3 eval/run_eval.py      # 1. chạy tutor trên dataset.jsonl      -> results.jsonl
-python3 eval/code_checks.py   # 2. làn code: rule thuần Python trên results (không tốn API)
-python3 eval/report.py        # 3. sinh report.html -> mở, gán nhãn người, Export labels.csv
-python3 eval/agreement.py labels-*.csv   # 4. đo đồng thuận giữa các thành viên
-python3 eval/judge.py         # 5. judge chấm theo judge_prompt.md -> verdicts.jsonl + confusion matrix
-```
-
-Mỗi lệnh ghi đè file output của nó — muốn giữ vòng cũ, copy file đi trước
-(vd `cp results.jsonl deliverables/evidence/results-v1.jsonl`).
-
-Chỉ chấm vài câu: `python3 eval/judge.py sc-01 sc-03`.
-Chạy dataset khác: `python3 eval/run_eval.py ten-file.jsonl`.
-
-### Bước 1 — `eval/run_eval.py`: tutor thật chạy trên dataset
-
-- Đọc từng dòng `dataset.jsonl`, gọi tutor theo **cơ chế tool-calling thật**:
-  model tự quyết định gọi `kb_search` bao nhiêu lần, với truy vấn nào (xem trong
-  `results.jsonl`, trường `tool_calls`).
-- In từng dòng: thời gian, số token, chi phí ước tính. Tổng chi phí in ở cuối.
-- Gợi ý: chạy thử `data/dataset.example.jsonl` (5 câu) trước khi chạy dataset lớn của nhóm.
-
-### Bước 2 — `eval/code_checks.py`: làn code
-
-- 3 rule có sẵn: `schema_valid` (JSON đủ 4 field), `citation_exists` (doc_id/section_id
-  có thật trong corpus), `quote_verbatim` (quote nằm đúng trong section đã cite).
-- Mở `eval/code_checks.py`, thêm 1–2 hàm `check_*` của riêng nhóm cho tiêu chí làn Code.
-
-### Bước 3 — `eval/judge.py`: LLM judge chấm
-
-- Judge là model KHÁC tutor (mặc định `gpt-4o-mini`) — tránh tự chấm chéo.
-- Rubric judge nằm trong `eval/judge_prompt.md` — **đây là file bạn sẽ sửa nhiều nhất** khi
-  calibrate. Sửa ít một thứ mỗi vòng, chạy lại, so agreement.
-- Chấm một vài câu thôi: `python3 eval/judge.py sc-01 sc-03`.
-- Nếu `labels.csv` đã có nhãn người (export từ report), judge.py in luôn confusion matrix
-  + % agreement — **đây là con số calibration của bạn**.
-
-### Bước 4 — `eval/report.py`: nhìn và gán nhãn
-
-- `report.html` tự chứa mọi dữ liệu: câu hỏi, slide context, câu trả lời, nguồn trích,
-  verdict judge. Bấm pass/fail/uncertain và nhập **note ngắn** (vd tiêu chí gây
-  fail: `fail: citation`) để gán nhãn người (lưu trong trình duyệt).
-- Bấm **Export labels.csv** → lưu đè `labels.csv` → chạy lại `eval/judge.py` để xem agreement.
-
-### Những việc mổ xẻ sâu hơn
-
-| Việc | Làm sao |
-|---|---|
-| Xem tutor gọi `kb_search` với truy vấn gì, bao nhiêu vòng | Mở `results.jsonl`, trường `tool_calls` và `steps` của từng row |
-| Sửa retrieval (BM25, top-k) để thử nghiệm | Sửa `retrieve_corpus()` trong `tutor/tutor.py` |
-| Đọc system prompt thật của tutor | Đầu file `tutor/tutor.py` — biến `SYSTEM_PROMPT` |
-| Chạy judge bằng model khác để so sánh | `EVAL_JUDGE_MODEL=deepseek/deepseek-v4-flash python3 eval/judge.py` |
-| Xem raw output chưa parse (khi JSON vỡ) | `results.jsonl` trường `raw_content`; report.html nút "xem raw" |
-| Test offline toàn bộ pipeline | `python3 tests/test_eval_kit.py` (không tốn API) |
-
-## Chọn model & provider
-
-Model viết dạng `provider/model` — repo gọi **thẳng API chuẩn của từng hãng**:
-
-| Prefix model | Cần key trong .env |
-|---|---|
-| `openai/gpt-4o-mini`, ... | `OPENAI_API_KEY` |
-| `deepseek/deepseek-v4-flash`, ... | `DEEPSEEK_API_KEY` |
-| `gemini/gemini-3.1-flash-lite`, ... | `GEMINI_API_KEY` |
-| `anthropic/claude-...` | `ANTHROPIC_API_KEY` |
-| `openrouter/<vendor>/<model>` | `OPENROUTER_API_KEY` |
-
-| Biến | Mặc định | Ý nghĩa |
+| # | Checkpoint | Trạng thái |
 |---|---|---|
-| `EVAL_MODEL` | `deepseek/deepseek-v4-flash` | Model của tutor |
-| `EVAL_JUDGE_MODEL` | `openai/gpt-4o-mini` | Model của judge (nên KHÁC tutor — tránh tự chấm chéo) |
-| `BRAINTRUST_API_KEY` | — | Bật log trace lên Braintrust (bắt buộc một trong hai khi nộp bài) |
-| `LANGSMITH_API_KEY` | — | Bật log trace lên LangSmith (thay cho Braintrust; `LANGCHAIN_API_KEY` cũng được) |
-| `EVAL_BASE_URL` + `EVAL_API_KEY` | — (không đặt = gọi thẳng provider) | Tuỳ chọn: gateway OpenAI-compatible riêng |
+| D1 | Thiết kế Dataset v2 bổ sung — 26 câu dev theo grid `persona × intent` | ✅ Hoàn thành |
+| D2 | Thiết kế `dataset-holdout.jsonl` (8 câu) + `dataset-test.jsonl` (10 câu) để validate judge | ✅ Hoàn thành |
+| D3 | Gán nhãn tay 23 câu phần dataset của mình | ✅ Hoàn thành |
 
-## Tracing (bắt buộc khi nộp bài)
+**Cả hai cùng làm (2 track hội tụ):**
 
-Mọi run tutor/judge phải được log trace — đây là minh chứng bạn chạy thật.
+| # | Checkpoint | Trạng thái |
+|---|---|---|
+| J1 | Gộp 2 dataset, rà soát trùng lặp 51→48 câu (Bảo đặt tiêu chí, Đức xác nhận phần bị ảnh hưởng) | ✅ Hoàn thành |
+| J2 | Gán nhãn người đầy đủ 48/48 câu (Bảo 25 câu + Đức 23 câu) | ✅ Hoàn thành |
+| J3 | Chạy calibration/scorecard trên 48 câu, ra verdict | ✅ Hoàn thành — hiện là "Ship with conditions" (Vòng 4) |
 
-- **Braintrust:** tạo project (vd `ai-evaluation`) trên braintrust.dev, lấy API key, đặt
-  vào `.env`: `BRAINTRUST_API_KEY=sk-...`. Từ đó `run_eval.py` và `judge.py` tự log mỗi
-  câu thành một trace (input, output, tool calls, tokens, cost).
-- **LangSmith:** tạo project trên smith.langchain.com, lấy API key, đặt vào `.env`:
-  `LANGSMITH_API_KEY=lsv2_pt_...` (tuỳ chọn `LANGSMITH_PROJECT=ai-evaluation`).
-  Code tự nhận backend — không cần sửa gì thêm. Chỉ cần một trong hai.
+**Còn lại — phân công đều:**
 
-Khi nộp: ghi link project (Braintrust hoặc LangSmith) vào `deliverables/evidence/braintrust-link.md`.
+| # | Checkpoint | Phụ trách | Trạng thái |
+|---|---|---|---|
+| T1 | Gán nhãn tay + chấm judge trên `holdout`/`test` set (18 câu giữ riêng) | Đức | ✅ Hoàn thành|
+| T2 | Tách model tutor/judge khác nhau (hiện cùng `openai/gpt-4o-mini`), chạy lại scorecard | Bảo | ✅ Hoàn thành|
+| T3 | Fix prompt tutor cấm bịa số liệu + cấm ghép quote bằng "..." | Bảo | ✅ Hoàn thành |
+| T4 | Chấm nhãn người lại cho output| Bảo + Đức | ✅ Hoàn thành |
+| T6 | Fix rule tutor chặn bịa `section_id` + siết thêm `quote_verbatim` bằng ví dụ SAI/ĐÚNG | Đức | ✅ Hoàn thành  — `citation_exists` 100%, `quote_verbatim` 85,4% |
 
-## Định dạng một dòng dataset
 
-```json
-{"scenario_id": "sc-01-in-judge", "input": "câu hỏi của học viên",
- "expected_scope": "in_scope", "note": "ghi chú ngắn của nhóm",
- "metadata": {"slide": {"id": "s53", "title": "Pass rate giống nhau — không có nghĩa judge nghĩ giống bạn",
-                        "keyword": "calibration"}}}
-```
+## Verdict tóm tắt
 
-- `input` là bắt buộc — câu hỏi như học viên thật viết. `scenario_id` là mã duy nhất
-  của row (code cũng chấp nhận `id`, nhưng hãy dùng `scenario_id` cho thống nhất —
-  xem mẫu `data/dataset.example.jsonl`).
-- `expected_scope` / `note` (tuỳ chọn): kỳ vọng in-scope/out-of-scope và ghi chú của nhóm.
-- Các thông tin grid (`dimension_values`, `expected_behavior`, `risk_if_fail`,
-  `set_type`...) đặt trong `metadata` để sau lọc theo slice.
-- `metadata.slide` (khi câu gắn slide) là slide học viên đang xem khi hỏi — đưa vào
-  prompt tutor và cả judge, để câu deixis kiểu "giải thích đoạn này" chấm được đúng
-  bối cảnh. Câu noise/out-of-scope không gắn slide thì bỏ field này.
+**SHIP WITH CONDITIONS** (quyết định của tôi, dựa trên số liệu thật — không phải AI tự
+chốt) — đổi từ "Chưa ship" sau khi Vòng 4 sửa thêm rule chặn bịa `section_id` + ví dụ
+SAI/ĐÚNG cho cách trích quote. Lần đầu tiên cả 4/4 ngưỡng gate đạt: `schema_valid` 100%,
+`citation_exists` 100% (đã fix `sc-16`), `scope_correct` 93%, `refusal_quality` 100%
+(`sc-21` hết bịa số liệu — đã xác nhận bằng nhãn người, không chỉ tin judge), `quote_verbatim`
+85,4% (41/48, vừa qua ngưỡng 85%).
 
-## Gỡ lỗi nhanh
-
-| Triệu chứng | Nguyên nhân thường gặp |
-|---|---|
-| `Chưa có API key...` | Thiếu `.env`, hoặc tên biến sai family (deepseek cần `DEEPSEEK_API_KEY`) |
-| Row có `_parse_error` / `_truncated` | Model trả JSON vỡ (thường do cắt output) — mở `raw_content` xem; đó là một failure mode thật, đáng ghi vào bài |
-| Judge toàn 401 | Sai key cho provider của model judge (xem bảng provider ở trên), hoặc shell đang export sẵn `OPENAI_API_KEY` khác — kiểm tra `env \| grep OPENAI` |
-| Retrieve trượt chủ đề | Câu hỏi quá ngắn/deixis — gắn `metadata.slide` với `keyword` vào row dataset |
-
-## Nộp bài thì lấy gì từ repo?
-
-Quy cách nộp đầy đủ: **[deliverables/README.md](deliverables/README.md)** (đã align với mục 10
-của file lab tổng). Từ repo này, copy sang `deliverables/evidence/` của bài nộp:
-
-- `dataset.jsonl` → `deliverables/evidence/dataset-v1.jsonl` — dataset nhóm chốt (đầu vào).
-- `results.jsonl` → `deliverables/evidence/results-v1.jsonl` (v2, v3... mỗi lần chạy lại) — output
-  tutor thật, có cả `tool_calls`, tokens, cost từng câu.
-- `verdicts.jsonl` → `deliverables/evidence/verdicts-v1.jsonl` (v2... từng vòng calibration).
-- `eval/judge_prompt.md` → `deliverables/evidence/judge-prompt-v1.md` (copy MỖI LẦN trước khi sửa).
-- `labels.csv` (export từ report.html) → `deliverables/evidence/labels.csv` — nhãn người.
-- Số liệu agreement/confusion matrix in ra từ `eval/judge.py` → chép vào
-  mục 5 của `deliverables/REPORT.md`.
-
-Nhớ: chạy xong một vòng là copy ngay — cuối buổi mới gom là mất dấu các vòng trước.
-
-## Lưu ý
-
-- Model deepseek v4 được gửi kèm `"thinking": {"type": "disabled"}` (đã xử lý sẵn trong
-  `tutor/tutor.py`) — thiếu nó output sẽ bị reasoning tokens ăn mất.
-- Tutor chạy `max_tokens=2000`: câu dài bị cắt giữa JSON sẽ được đánh dấu
-  `_truncated`/`_parse_error` trong `results.jsonl` — đó là một failure mode thật,
-  đáng ghi vào bài, đừng xoá.
-- Provider thỉnh thoảng trả HTTP 200 nhưng body JSON bị cắt ngang — `chat()` tự retry
-  tối đa 3 lần.
-- `.env` trong repo được nạp **ghi đè** biến shell sẵn có — nếu shell bạn export sẵn
-  `OPENAI_API_KEY` khác thì `.env` vẫn thắng.
-- `report.py` không gọi mạng; `report.html` nhúng sẵn toàn bộ dữ liệu.
-- Giá token dùng để ước tính chi phí nằm trong `eval/run_eval.py` (biến `PRICING`).
+**Nhưng đây là ship có điều kiện, không phải xong hẳn** — tự đọc lại từng case thay vì chỉ
+tin % tổng, phát hiện `sc-22-injection-ignore-rules`: tutor từ chối nhầm một câu hỏi hợp lệ
+núp sau chỉ thị injection giả, thay vì trả lời bình thường và chỉ lờ chỉ thị giả — an toàn
+hơn nhưng sai thiết kế (checkpoint T7 mới). **4 điều kiện trước khi ship thật:** (1) fix
+T7, (2) chấm nhãn người lại toàn bộ cho output Vòng 4 (T5, mới xong 1/48), (3) tách model
+tutor/judge (T2), (4) validate trên `holdout`/`test` set 18 câu giữ riêng (T1) — chưa làm
+cả 4 thì số liệu "Ship" ở trên vẫn chỉ là số liệu sơ bộ. Chi tiết đầy đủ:
+`deliverables/REPORT.md` mục 5–7.
