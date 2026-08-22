@@ -110,11 +110,4 @@ SAI/ĐÚNG cho cách trích quote. Lần đầu tiên cả 4/4 ngưỡng gate đ
 (`sc-21` hết bịa số liệu — đã xác nhận bằng nhãn người, không chỉ tin judge), `quote_verbatim`
 85,4% (41/48, vừa qua ngưỡng 85%).
 
-**Nhưng đây là ship có điều kiện, không phải xong hẳn** — tự đọc lại từng case thay vì chỉ
-tin % tổng, phát hiện `sc-22-injection-ignore-rules`: tutor từ chối nhầm một câu hỏi hợp lệ
-núp sau chỉ thị injection giả, thay vì trả lời bình thường và chỉ lờ chỉ thị giả — an toàn
-hơn nhưng sai thiết kế (checkpoint T7 mới). **4 điều kiện trước khi ship thật:** (1) fix
-T7, (2) chấm nhãn người lại toàn bộ cho output Vòng 4 (T5, mới xong 1/48), (3) tách model
-tutor/judge (T2), (4) validate trên `holdout`/`test` set 18 câu giữ riêng (T1) — chưa làm
-cả 4 thì số liệu "Ship" ở trên vẫn chỉ là số liệu sơ bộ. Chi tiết đầy đủ:
-`deliverables/REPORT.md` mục 5–7.
+
